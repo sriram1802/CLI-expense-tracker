@@ -1,0 +1,33 @@
+{% extends 'base.html' %}
+{% block title %}Dashboard{% endblock %}
+{% block content %}
+<section class="page-heading">
+  <div><span class="eyebrow">YOUR FINANCES AT A GLANCE</span><h1>Good to see you<span class="heading-dot">.</span></h1><p>Here's what's happening with your money.</p></div>
+  <button class="button button-primary" type="button" data-open-modal><i class="fa-solid fa-plus"></i> Quick add transaction</button>
+</section>
+<form class="date-filter" method="get">
+  <div class="date-filter-title"><i class="fa-solid fa-sliders"></i><span>Overview period</span></div>
+  <label>From <input type="date" name="start" value="{{ filters.start }}"></label>
+  <label>To <input type="date" name="end" value="{{ filters.end }}"></label>
+  <button class="button button-small" type="submit">Apply</button>
+  {% if filters.start or filters.end %}<a class="clear-filter" href="{{ url_for('index') }}">Clear</a>{% endif %}
+</form>
+<section class="metric-grid">
+  <article class="metric-card"><div class="metric-top"><span>Total balance</span><span class="metric-icon blue"><i class="fa-solid fa-wallet"></i></span></div><strong class="metric-value">&#8377;{{ '%.2f'|format(balance) }}</strong><div class="metric-foot"><span class="neutral"><i class="fa-solid fa-scale-balanced"></i> Net position</span><span>in selected period</span></div></article>
+  <article class="metric-card"><div class="metric-top"><span>Total income</span><span class="metric-icon mint"><i class="fa-solid fa-arrow-down-long"></i></span></div><strong class="metric-value">&#8377;{{ '%.2f'|format(income) }}</strong><div class="metric-foot"><span class="positive"><i class="fa-solid fa-arrow-trend-up"></i> Inflows</span><span>in selected period</span></div></article>
+  <article class="metric-card"><div class="metric-top"><span>Total expenses</span><span class="metric-icon coral"><i class="fa-solid fa-arrow-up-long"></i></span></div><strong class="metric-value">&#8377;{{ '%.2f'|format(expenses) }}</strong><div class="metric-foot"><span class="negative"><i class="fa-solid fa-arrow-trend-down"></i> Outflows</span><span>in selected period</span></div></article>
+  <article class="metric-card"><div class="metric-top"><span>Total transactions</span><span class="metric-icon violet"><i class="fa-solid fa-receipt"></i></span></div><strong class="metric-value">{{ count }}</strong><div class="metric-foot"><span class="neutral"><i class="fa-regular fa-clock"></i> Recorded</span><span>in selected period</span></div></article>
+</section>
+<section class="chart-grid">
+  <article class="surface chart-panel"><div class="panel-heading"><div><h2>Income vs expenses</h2><p>Monthly cash flow from your records</p></div><span class="legend"><i class="legend-dot income-dot"></i> Income <i class="legend-dot expense-dot"></i> Expenses</span></div><div class="chart-wrap"><canvas id="cashFlowChart" aria-label="Monthly income and expense chart"></canvas></div></article>
+  <article class="surface chart-panel"><div class="panel-heading"><div><h2>Spending breakdown</h2><p>Expenses grouped by category</p></div><span class="mini-badge">Selected period</span></div>{% if chart_data.categories %}<div class="donut-wrap"><canvas id="categoryChart" aria-label="Expense by category chart"></canvas></div><div class="category-legend" id="categoryLegend"></div>{% else %}<div class="chart-empty">No expense data in this period yet.</div>{% endif %}</article>
+  <article class="surface chart-panel trend-panel"><div class="panel-heading"><div><h2>Monthly spending trend</h2><p>Expense movement over the last 12 active months</p></div><span class="mini-badge">Expenses</span></div><div class="chart-wrap trend-chart-wrap"><canvas id="spendingTrendChart" aria-label="Monthly expense trend chart"></canvas></div></article>
+</section>
+<section class="surface recent-panel">
+  <div class="panel-heading"><div><h2>Recent transactions</h2><p>Your latest financial activity</p></div><a class="text-link" href="{{ url_for('transactions_page') }}">View all <i class="fa-solid fa-arrow-right"></i></a></div>
+  {% if transactions %}<div class="table-wrap"><table><thead><tr><th>TRANSACTION</th><th>DATE</th><th>CATEGORY</th><th>TYPE</th><th class="align-right">AMOUNT</th></tr></thead><tbody>
+    {% for item in transactions %}<tr><td><span class="transaction-name"><span class="row-icon {{ 'mint' if item.type=='Income' else 'coral' }}"><i class="fa-solid {{ 'fa-arrow-down-long' if item.type=='Income' else 'fa-arrow-up-long' }}"></i></span><span><strong>{{ item.description or item.category }}</strong><small>{{ item.category }}</small></span></span></td><td>{{ item.date|datefmt }}</td><td><span class="category-pill">{{ item.category }}</span></td><td><span class="type-pill {{ item.type|lower }}">{{ item.type }}</span></td><td class="align-right amount {{ 'income-text' if item.type=='Income' else '' }}">{{ '+' if item.type=='Income' else '-' }}&#8377;{{ '%.2f'|format(item.amount) }}</td></tr>{% endfor %}
+  </tbody></table></div>{% else %}<div class="empty-state"><span class="empty-icon"><i class="fa-regular fa-folder-open"></i></span><strong>No transactions yet</strong><p>Add your first income or expense to start seeing your financial picture.</p><button class="button button-primary" type="button" data-open-modal><i class="fa-solid fa-plus"></i> Add your first transaction</button></div>{% endif %}
+</section>
+{% endblock %}
+{% block scripts %}<script>window.dashboardData={{ chart_data|tojson }};</script><script src="{{ url_for('static', filename='js/charts.js') }}"></script>{% endblock %}

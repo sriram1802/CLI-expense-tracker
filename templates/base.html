@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f4f7fb">
+  <title>{% block title %}Overview{% endblock %} &middot; Ledgerly</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" rel="stylesheet">
+  <link href="{{ url_for('static', filename='css/style.css') }}" rel="stylesheet">
+  {% block head %}{% endblock %}
+</head>
+<body>
+  <div class="layout">
+    <aside class="sidebar" id="sidebar" aria-label="Main navigation">
+      <a class="brand" href="{{ url_for('index') }}"><span class="brand-mark"><i class="fa-solid fa-wave-square"></i></span><span>ledgerly</span></a>
+      <div class="nav-label">WORKSPACE</div>
+      <nav class="side-nav">
+        <a class="nav-link {{ 'active' if active=='dashboard' }}" href="{{ url_for('index') }}"><i class="fa-solid fa-grid-2"></i>Dashboard</a>
+        <a class="nav-link {{ 'active' if active=='transactions' }}" href="{{ url_for('transactions_page') }}"><i class="fa-solid fa-arrow-right-arrow-left"></i>Transactions</a>
+        <a class="nav-link {{ 'active' if active=='analytics' }}" href="{{ url_for('analytics') }}"><i class="fa-solid fa-chart-line"></i>Analytics</a>
+        <a class="nav-link {{ 'active' if active=='reports' }}" href="{{ url_for('reports') }}"><i class="fa-regular fa-chart-bar"></i>Reports</a>
+      </nav>
+      <div class="sidebar-bottom">
+        <div class="help-card"><span class="help-icon"><i class="fa-regular fa-lightbulb"></i></span><strong>Small steps add up.</strong><p>Keep your finances in view, one day at a time.</p></div>
+        <div class="user-chip"><div class="avatar">M</div><div><strong>My Finance</strong><small>Personal workspace</small></div><i class="fa-solid fa-ellipsis"></i></div>
+      </div>
+    </aside>
+    <main class="main-area">
+      <header class="topbar">
+        <button class="icon-button menu-toggle" id="menuToggle" aria-label="Toggle navigation"><i class="fa-solid fa-bars"></i></button>
+        <div class="breadcrumb">Workspace <i class="fa-solid fa-chevron-right"></i> <strong>{% block crumb %}Dashboard{% endblock %}</strong></div>
+        <div class="top-actions"><span class="today-label"><i class="fa-regular fa-calendar"></i> {{ today_label }}</span><button class="icon-button" id="themeToggle" aria-label="Toggle dark mode"><i class="fa-regular fa-moon"></i></button><div class="avatar top-avatar" aria-label="My Finance profile">M</div></div>
+      </header>
+      <div class="page-content">
+        {% with messages=get_flashed_messages(with_categories=true) %}
+          {% if messages %}<div class="flash-stack" aria-live="polite">{% for category,message in messages %}<div class="flash {{ category }}"><i class="fa-solid {{ 'fa-circle-check' if category=='success' else 'fa-circle-exclamation' }}"></i><span>{{ message }}</span><button aria-label="Dismiss notification" type="button" data-dismiss-toast>&times;</button></div>{% endfor %}</div>{% endif %}
+        {% endwith %}
+        {% block content %}{% endblock %}
+        <footer class="footer"><span>&copy; {{ current_year }} Ledgerly</span><span>Built for a clearer view of your money.</span></footer>
+      </div>
+    </main>
+  </div>
+
+  <div class="modal-backdrop" id="transactionModal" aria-hidden="true">
+    <section class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+      <button class="modal-close icon-button" type="button" data-close-modal aria-label="Close"><i class="fa-solid fa-xmark"></i></button>
+      <span class="eyebrow">TRANSACTION</span><h2 id="modalTitle">Add transaction</h2><p class="muted">Add a clear record to your financial activity.</p>
+      <form class="transaction-form" id="transactionForm" action="{{ url_for('add_transaction') }}" method="post">
+        <div class="field"><label for="txType">Type</label><select id="txType" name="type" required><option value="Expense">Expense</option><option value="Income">Income</option></select></div>
+        <div class="field"><label for="txAmount">Amount (&#8377;)</label><input id="txAmount" name="amount" type="number" min="0.01" max="999999999999.99" step="0.01" placeholder="0.00" required></div>
+        <div class="field"><label for="txCategory">Category</label><select id="txCategory" name="category" required></select></div>
+        <div class="field"><label for="txDate">Date</label><input id="txDate" name="date" type="date" required></div>
+        <div class="field field-wide"><label for="txDescription">Description <span class="optional">Optional</span></label><input id="txDescription" name="description" maxlength="240" placeholder="What was this for?"></div>
+        <div class="form-actions field-wide"><button type="button" class="button button-quiet" data-close-modal>Cancel</button><button type="submit" class="button button-primary"><i class="fa-solid fa-plus"></i> Save transaction</button></div>
+      </form>
+    </section>
+  </div>
+  <script>window.financeCategories={income:{{ income_categories|tojson }},expense:{{ expense_categories|tojson }}};</script>
+  <script src="{{ url_for('static', filename='js/script.js') }}"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+  {% block scripts %}{% endblock %}
+</body>
+</html>
