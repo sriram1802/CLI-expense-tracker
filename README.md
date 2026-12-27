@@ -1,3 +1,7 @@
+🚀 Live Demo
+Try expensetracker-https://cli-expense-tracker-1.onrender.com
+
+
 # Ledgerly — Personal Finance Manager
 
 A Flask and SQLite personal finance dashboard built on top of the original Expense Tracker CLI. The browser app provides transaction management, live summaries, reports and downloadable CSV files. The CSV-based CLI remains available through `main.py`.
